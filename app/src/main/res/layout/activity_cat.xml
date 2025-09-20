@@ -54,7 +54,8 @@
     <ImageView
         android:id="@+id/cat_image"
         android:layout_width="match_parent"
-        android:layout_height="300dp"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
         android:scaleType="fitCenter"
         android:contentDescription="Cat Meme"
         app:layout_constraintTop_toBottomOf="@id/telecat_text"

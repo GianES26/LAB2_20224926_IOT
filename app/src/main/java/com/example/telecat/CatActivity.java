@@ -1,5 +1,6 @@
 package com.example.telecat;
 
+import android.app.ProgressDialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -34,7 +35,8 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
     private SensorManager sensorManager;
     private Sensor accelerometer;
     private float lastAccel = 0;
-    private static final float SHAKE_THRESHOLD = 15f; // For shake detection
+    private static final float SHAKE_THRESHOLD = 15f;
+    private ProgressDialog progressDialog;
 
     // App developed with assistance from Grok AI for complex parts like API integration, threading, and sensor handling.
 
@@ -54,9 +56,9 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
 
         viewModel.totalMs = quantity * 4000L;
 
-        if (savedInstanceState != null) {
-            // Restore from bundle if needed, but ViewModel handles
-        }
+        progressDialog = new ProgressDialog(this);
+        progressDialog.setMessage("Cargando imágenes...");
+        progressDialog.setCancelable(false);
 
         if (!viewModel.imagesLoaded) {
             viewModel.startTime = System.currentTimeMillis();
@@ -64,10 +66,9 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
             loadImages(quantity, hasText, text);
         } else {
             updateImageWithAnimation();
+            setupTimer();
+            startImageSwitchThread();
         }
-
-        setupTimer();
-        startImageSwitchThread();
 
         binding.buttonNext.setOnClickListener(v -> {
             int interaccionNum = FinishActivity.history.size() + 1;
@@ -75,13 +76,13 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
             startActivity(new Intent(CatActivity.this, FinishActivity.class));
         });
 
-        // Extra: Shake to skip image
         sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
     }
 
     // Con ayuda de Grok, implementé el consumo de API GET para obtener imágenes de gatos, manejando URL encoding para texto y errores en conexión.
     private void loadImages(int quantity, boolean hasText, String text) {
+        progressDialog.show();
         new Thread(() -> {
             ArrayList<Bitmap> list = new ArrayList<>();
             String baseUrl = "https://cataas.com/cat";
@@ -94,26 +95,48 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
             }
 
             for (int i = 0; i < quantity; i++) {
+                Bitmap bmp = null;
                 try {
                     URL url = new URL(baseUrl);
                     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                     conn.setRequestMethod("GET");
                     if (conn.getResponseCode() == HttpURLConnection.HTTP_OK) {
                         InputStream is = conn.getInputStream();
-                        Bitmap bmp = BitmapFactory.decodeStream(is);
-                        list.add(bmp);
+                        bmp = BitmapFactory.decodeStream(is);
                         is.close();
                     }
                     conn.disconnect();
                 } catch (Exception e) {
-                    runOnUiThread(() -> Toast.makeText(this, "Error cargando imagen", Toast.LENGTH_SHORT).show());
+                    int finalI = i;
+                    runOnUiThread(() -> Toast.makeText(this, "Error cargando imagen " + (finalI +1), Toast.LENGTH_SHORT).show());
+                }
+                if (bmp != null) {
+                    list.add(bmp);
+                } else {
+                    // If any fails, stop
+                    runOnUiThread(() -> {
+                        progressDialog.dismiss();
+                        Toast.makeText(this, "Fallo al cargar todas las imágenes. Intente de nuevo.", Toast.LENGTH_LONG).show();
+                        finish();
+                    });
+                    return;
                 }
             }
 
             viewModel.bitmaps = list;
             viewModel.imagesLoaded = true;
 
-            runOnUiThread(this::updateImageWithAnimation);
+            runOnUiThread(() -> {
+                progressDialog.dismiss();
+                if (list.size() == quantity) {
+                    updateImageWithAnimation();
+                    setupTimer();
+                    startImageSwitchThread();
+                } else {
+                    Toast.makeText(this, "No se cargaron todas las imágenes.", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+            });
         }).start();
     }
 
@@ -125,12 +148,14 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
                 long elapsed = System.currentTimeMillis() - viewModel.startTime;
                 long remaining = viewModel.totalMs - elapsed;
                 if (remaining > 0) {
-                    binding.timerText.setText("Tiempo restante " + (remaining / 1000) + ":00");
+                    long min = remaining / 60000;
+                    long sec = (remaining % 60000) / 1000;
+                    binding.timerText.setText(String.format("Tiempo restante %02d:%02d", min, sec));
                     handler.postDelayed(this, 1000);
                 } else {
                     binding.timerText.setText("Tiempo restante 00:00");
                     binding.buttonNext.setEnabled(true);
-                    if (imageSwitchThread != null) imageSwitchThread.interrupt(); // Stop switching when time up
+                    if (imageSwitchThread != null) imageSwitchThread.interrupt();
                 }
             }
         };
@@ -196,6 +221,7 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
         super.onDestroy();
         handler.removeCallbacks(timerRunnable);
         if (imageSwitchThread != null) imageSwitchThread.interrupt();
+        if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
         binding = null;
     }
 }
