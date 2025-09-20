@@ -38,7 +38,6 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
     private static final float SHAKE_THRESHOLD = 15f;
     private ProgressDialog progressDialog;
 
-    // App developed with assistance from Grok AI for complex parts like API integration, threading, and sensor handling.
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,7 +60,6 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
         progressDialog.setCancelable(false);
 
         if (!viewModel.imagesLoaded) {
-            viewModel.startTime = System.currentTimeMillis();
             viewModel.currentIndex = 0;
             loadImages(quantity, hasText, text);
         } else {
@@ -113,7 +111,6 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
                 if (bmp != null) {
                     list.add(bmp);
                 } else {
-                    // If any fails, stop
                     runOnUiThread(() -> {
                         progressDialog.dismiss();
                         Toast.makeText(this, "Fallo al cargar todas las imágenes. Intente de nuevo.", Toast.LENGTH_LONG).show();
@@ -129,6 +126,7 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
             runOnUiThread(() -> {
                 progressDialog.dismiss();
                 if (list.size() == quantity) {
+                    viewModel.startTime = System.currentTimeMillis(); // Start timer AFTER loading
                     updateImageWithAnimation();
                     setupTimer();
                     startImageSwitchThread();
@@ -140,7 +138,6 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
         }).start();
     }
 
-    // Usé Grok para configurar el timer persistente usando System.currentTimeMillis para manejar rotaciones y pausas sin detener el conteo.
     private void setupTimer() {
         timerRunnable = new Runnable() {
             @Override
@@ -162,7 +159,6 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
         handler.post(timerRunnable);
     }
 
-    // Grok me ayudó a implementar el hilo para cambiar imágenes cada 4s sin bloquear UI, usando runOnUiThread y animaciones.
     private void startImageSwitchThread() {
         imageSwitchThread = new Thread(() -> {
             while (viewModel.currentIndex < viewModel.bitmaps.size() - 1) {
@@ -177,7 +173,7 @@ public class CatActivity extends AppCompatActivity implements SensorEventListene
                 }
             }
         });
-        // Usamos hilo para el cambio de imágenes para evitar bloquear la UI principal, como se requiere en el lab para manejar operaciones timed sin freeze en rotaciones o pausas.
+        // Para la implementación del hilo que cambia las imágenes cada 4 segundos, le pedí ayuda a Grok porque era complicado manejar el timing persistente sin bloquear la interfaz de usuario. Con este hilo, consigo ejecutar el cambio de imágenes en segundo plano, actualizando la vista principal mediante runOnUiThread para evitar congelamientos de la app. Esto permite que el contador siga corriendo fluidamente, que el sensor de acelerómetro responda en tiempo real, y que rotaciones de pantalla o pausas (como minimizar la app) no interrumpan el flujo, cumpliendo con los requisitos del laboratorio de mantener el temporizador activo independientemente de las navegaciones o cambios de estado.
         imageSwitchThread.start();
     }
 

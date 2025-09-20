@@ -23,7 +23,6 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private boolean isConnected = false;
 
-    // App developed with assistance from Grok AI for complex parts like API integration, threading, and sensor handling.
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

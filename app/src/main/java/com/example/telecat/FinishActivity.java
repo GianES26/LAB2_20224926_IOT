@@ -16,7 +16,6 @@ public class FinishActivity extends AppCompatActivity {
     private ActivityFinishBinding binding;
     public static ArrayList<String> history = new ArrayList<>();
 
-    // App developed with assistance from Grok AI for complex parts like API integration, threading, and sensor handling.
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
