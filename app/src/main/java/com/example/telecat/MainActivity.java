@@ -23,7 +23,7 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private boolean isConnected = false;
 
-    // Code assisted by Grok AI
+    // App developed with assistance from Grok AI for complex parts like API integration, threading, and sensor handling.
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,7 +31,7 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        registerForContextMenu(binding.title); // Extra: Context menu for title color
+        registerForContextMenu(binding.title); // Extra: Context menu for title color change, for originality.
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
                 new String[]{"Elegir", "Si", "No"});
@@ -55,11 +55,11 @@ public class MainActivity extends AppCompatActivity {
         binding.buttonCheckConnection.setOnClickListener(v -> {
             isConnected = checkInternetConnection();
             if (isConnected) {
-                Toast.makeText(this, "Success", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Success Toast", Toast.LENGTH_SHORT).show();
                 binding.buttonStart.setEnabled(true);
                 binding.buttonStart.setBackgroundTintList(ContextCompat.getColorStateList(this, android.R.color.holo_green_dark));
             } else {
-                Toast.makeText(this, "Error", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Error Toast", Toast.LENGTH_SHORT).show();
                 binding.buttonStart.setEnabled(false);
                 binding.buttonStart.setBackgroundTintList(ContextCompat.getColorStateList(this, android.R.color.darker_gray));
             }

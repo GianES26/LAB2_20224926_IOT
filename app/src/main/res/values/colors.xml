@@ -2,8 +2,9 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="pinkish">#FF69B4</color>
-    <color name="beige">#F5F5DC</color>
-    <color name="red_button">#FF0000</color>
-    <color name="gray_button">#808080</color>
+    <color name="pink_header">#D32F2F</color>
+    <color name="beige_card">#F5F5DC</color>
+    <color name="gray_bg">#E0E0E0</color>
+    <color name="red_button">#F44336</color>
+    <color name="gray_button">#9E9E9E</color>
 </resources>
